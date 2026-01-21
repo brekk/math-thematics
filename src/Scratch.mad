@@ -1,0 +1,13 @@
+import Float from "Float"
+import IO from "IO"
+import Math from "Math"
+
+
+
+isFactor :: Number a => a -> a -> Boolean
+export isFactor = (x, y) => {
+  ref = x / y
+  IO.pTrace("REF", ref)
+
+  return (Math.mod(Float.toInteger(ref), 2) == 0)
+}

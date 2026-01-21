@@ -1,0 +1,81 @@
+import type { Maybe } from "Maybe"
+
+// import type {Eq } from "Compare"
+
+import Fn from "Function"
+import IO from "IO"
+import List from "List"
+import Math from "Math"
+import { Just, Nothing } from "Maybe"
+import Number from "Number"
+
+
+
+filterWithIndex :: (a -> Integer -> Boolean) -> List a -> List a
+filterWithIndex = (f, list) => {
+  helper = (list_, index) => where(list_) {
+    [] =>
+      []
+
+    [a, ...xs] =>
+      (f(a, index) ? [a, ...helper(xs, index + 1)] : helper(xs, index + 1))
+  }
+
+  return helper(list, 0)
+}
+
+
+dropMany :: List Integer -> List a -> List a
+dropMany = (whichIndices, list) => filterWithIndex(
+  (_, idx) => !List.includes(idx, whichIndices),
+  list,
+)
+
+alternate :: Integer -> Integer -> List a -> List a
+alternate = (i, j, arr) => pipe(
+  map(List.nth($, arr)),
+  where {
+    [Just(a), Just(b)] =>
+      [a, b]
+
+    [Just(a), Nothing] =>
+      [a]
+
+    [Nothing, Just(a)] =>
+      [a]
+
+    _ =>
+      []
+  },
+  where {
+    [ii, jj] =>
+      List.mapWithIndex((x, idx) => (idx == i ? jj : idx == j ? ii : x), arr)
+
+    _ =>
+      []
+  },
+)([i, j])
+
+// permute ::  List a -> List (List a)
+export permute = (list) => {
+  // go :: OneListToMany a
+  go = (inner) => pipe(
+    List.length,
+    Fn.ifElse(
+      Fn.either(Fn.equals(1), Fn.equals(0)),
+      Fn.always([inner]),
+      pipe(
+        List.range(0),
+        chain(
+          (i) => pipe(
+            List.length,
+            List.range(0),
+            map((j) => alternate(i, j, inner)),
+          )(inner),
+        ),
+      ),
+    ),
+    List.uniqueBy((a, b) => Fn.equals(a, b)),
+  )(inner)
+  return go(list)
+}

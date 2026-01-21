@@ -1,0 +1,62 @@
+import Array from "Array"
+import Float from "Float"
+import IO from "IO"
+import List from "List"
+import Math from "Math"
+
+
+
+alias Coord = #[Integer, Integer]
+
+crossProduce :: Integer -> Integer -> (Coord -> Boolean) -> List Coord
+export crossProduce = (min, max, fn) => {
+  x = min
+  y = min
+  list = Array.empty()
+  while(x < max) do {
+    y := min
+    while(y < max) do {
+      success = fn(#[x, y])
+      if (success) do {
+        list := Array.push(#[x, y], list)
+      }
+      y := y + 1
+      IO.pTrace("XXYY", #[x, y])
+    }
+    x := x + 1
+  }
+  return Array.toList(list)
+}
+
+
+factors :: Integer -> List Integer
+export factors = (x) => {
+  isNeg = x < 1
+  return if (isNeg) {
+    factors(Math.abs(x))
+  } else do {
+    limit = x + 1
+    list = Array.empty()
+    while(limit > 0) do {
+      if (Math.mod(x, limit) == 0) do {
+        list := Array.push(limit, list)
+      }
+      limit := limit - 1
+    }
+    return Array.toList(list)
+  }
+}
+
+isFactor :: Integer -> Integer -> Boolean
+export isFactor = (z, a) => pipe(
+  factors,
+  IO.pTrace("factorial"),
+  List.includes(z),
+)(a)
+
+
+isEven :: Integer -> Boolean
+export isEven = (a) => Math.mod(a, 2) == 0
+
+isOdd :: Integer -> Boolean
+export isOdd = (a) => Math.mod(a, 2) != 0

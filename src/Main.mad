@@ -1,0 +1,62 @@
+import Float from "Float"
+import { always, when } from "Function"
+import IO from "IO"
+import Integer from "Integer"
+import List from "List"
+import Math from "Math"
+import Set from "Set"
+
+import { rangeBy } from "@/List"
+import { crossProduce, factors, isEven, isFactor, isOdd } from "@/Math"
+import { permute } from "@/Permutation"
+
+
+
+proof :: Integer -> Integer -> Boolean
+proof = (x, y) => if (!isOdd(x) || !isOdd(y)) {
+  false
+} else do {
+  xx = Math.pow(Float.fromInteger(x), 2)
+  yy = Math.pow(Float.fromInteger(y), 2)
+  // IO.pTrace("xy", #[xx, yy])
+  sub = Integer.fromFloat(xx - yy)
+  // IO.pTrace("SUB", sub)
+  return isFactor(8, sub)
+}
+
+factorPrint = (z) => pipe(
+  factors,
+  IO.pTrace(`the factors of ${show(z)} are:`),
+)(z)
+isFactorPrint = (a, z) => pipe(
+  isFactor($, z),
+  IO.pTrace(`is ${show(a)} a factor of ${show(z)}?`),
+)(a)
+
+main = () => {
+  isFactorPrint(9, 36)
+  isFactorPrint(11, 36)
+  // IO.pTrace(`proof: ${show(x)} x ${show(y)}`),
+  run = pipe(
+    where {
+      #[x, y] =>
+        pipe(
+          proof(x),
+        )(y)
+    },
+  )
+
+  MIN = -10
+  MAX = 10
+  // IO.pTrace("ERPOOT", permute(List.range(MIN, MAX)))
+  // List.reduce(
+  //   (successes, tup) => if (run(tup)) {
+  //     List.concat(successes, [tup])
+  //   } else {
+  //     successes
+  //   },
+  //   [],
+  // ),
+  // IO.pTrace("successes!"),
+  IO.pTrace("output", crossProduce(MIN, MAX, run))
+}

@@ -1,0 +1,6 @@
+import List from "List"
+
+
+
+rangeBy :: Integer -> Integer -> Integer -> List Integer
+export rangeBy = (step, start, end) => List.repeatWith((i) => (i + start) * step, end - start)
